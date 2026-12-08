@@ -150,14 +150,17 @@
                     <span data-i18n="nav_categories">الواجهة والأقسام</span>
                 </button>
 
-                <button onclick="switchView('cart')" id="nav-cart" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 cursor-pointer">
-                    <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                    <span data-i18n="nav_cart">عربة التسوق</span>
+                <button onclick="switchView('cart')" id="nav-cart" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 cursor-pointer">
+                    <span class="flex items-center gap-3">
+                        <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                        <span data-i18n="nav_cart">عربة التسوق</span>
+                    </span>
+                    <span class="cart-count-badge bg-blue-600 text-white text-[10px] px-2 py-0.5 rounded-full">0</span>
                 </button>
 
                 <button onclick="switchView('chat')" id="nav-chat" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 cursor-pointer">
                     <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
-                    <span data-i18n="nav_chat">Chat Tapputi</span>
+                    <span data-i18n="nav_chat">شات تابوتي</span>
                 </button>
 
                 <button onclick="switchView('about')" id="nav-about" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 cursor-pointer">
@@ -206,12 +209,12 @@
         <button onclick="switchView('cart')" id="mob-nav-cart" class="flex flex-col items-center justify-center p-2 text-slate-400 hover:text-slate-200 text-xs font-semibold transition cursor-pointer relative">
             <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
             <span data-i18n="nav_cart">عربة التسوق</span>
-            <span class="absolute top-1 right-3 bg-blue-600 text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center">0</span>
+            <span class="cart-count-badge absolute top-1 right-3 bg-blue-600 text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center">0</span>
         </button>
 
         <button onclick="switchView('chat')" id="mob-nav-chat" class="flex flex-col items-center justify-center p-2 text-slate-400 hover:text-slate-200 text-xs font-semibold transition cursor-pointer relative">
             <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
-            <span data-i18n="nav_chat">Chat Tapputi</span>
+            <span data-i18n="nav_chat">شات تابوتي</span>
         </button>
     </nav>
 
@@ -221,6 +224,254 @@
         let currentLang = 'ar';
         let currentTheme = 'theme-royal-blue';
         let currentView = 'categories';
+        let cartItems = [];
+        let pendingChatPrompt = "";
+
+        // صور غرافيك SVG بسيطة لكل تصنيف فرعي أو منتج
+        function graphicSvg(bgHex, accentHex, iconType) {
+            let inner = '';
+            if (iconType === 'acne') {
+                inner = `<circle cx="32" cy="32" r="14" fill="none" stroke="${accentHex}" stroke-width="3"/><circle cx="32" cy="32" r="5" fill="${accentHex}"/>`;
+            } else if (iconType === 'hydra') {
+                inner = `<path d="M32 14 C32 14 18 30 18 39 A14 14 0 0 0 46 39 C46 30 32 14 32 14 Z" fill="${accentHex}" opacity="0.9"/>`;
+            } else if (iconType === 'sun') {
+                inner = `<circle cx="32" cy="32" r="10" fill="${accentHex}"/><path d="M32 10v6M32 48v6M10 32h6M48 32h6M16.5 16.5l4.2 4.2M43.3 43.3l4.2 4.2M47.5 16.5l-4.2 4.2M20.7 43.3l-4.2 4.2" stroke="${accentHex}" stroke-width="2.5" stroke-linecap="round"/>`;
+            } else if (iconType === 'heal') {
+                inner = `<rect x="26" y="16" width="12" height="32" rx="3" fill="${accentHex}"/><rect x="16" y="26" width="32" height="12" rx="3" fill="${accentHex}"/>`;
+            } else {
+                inner = `<path d="M22 44 C22 28 32 16 42 22 C36 28 38 38 22 44 Z" fill="${accentHex}"/>`;
+            }
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${bgHex}"/>${inner}</svg>`;
+            return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+        }
+
+        const CATALOG = [
+            {
+                id: "la-roche-posay",
+                name_ar: "La Roche-Posay | لا روش بوزيه",
+                name_en: "La Roche-Posay",
+                desc_ar: "مستحضرات جلدية موصى بها عالمياً للبشرة الحساسة، حب الشباب، الجفاف الشديد، والحماية من الشمس.",
+                desc_en: "Dermatological skincare for sensitive, acne-prone, xerotic, and sun-exposed skin.",
+                subcategories: [
+                    {
+                        id: "lrp-acne",
+                        name_ar: "حب الشباب والبشرة الدهنية (Effaclar)",
+                        name_en: "Acne & Oily Skin (Effaclar)",
+                        icon: "acne",
+                        accent: "#0284c7",
+                        products: [
+                            {
+                                id: "effaclar-foaming-gel",
+                                name_ar: "Effaclar Foaming Gel Cleanser",
+                                name_en: "Effaclar Foaming Gel Cleanser",
+                                price: "$18",
+                                image: graphicSvg("#e0f2fe", "#0284c7", "acne"),
+                                desc_ar: "غسول جل رغوي ينقي البشرة الدهنية والحساسة بلطف دون تجفيف مفرط، يساعد على إزالة الشوائب والفائض الدهني.",
+                                desc_en: "Purifying foaming gel cleanser for oily, blemish-prone sensitive skin that gently removes excess sebum and impurities."
+                            },
+                            {
+                                id: "effaclar-micro-peeling",
+                                name_ar: "Effaclar Micro-Peeling Gel",
+                                name_en: "Effaclar Micro-Peeling Gel",
+                                price: "$21",
+                                image: graphicSvg("#e0f2fe", "#0369a1", "acne"),
+                                desc_ar: "جل تقشير دقيق للوجه والجسم يساعد على فتح المسام وتنعيم ملمس البشرة المعرضة للشوائب.",
+                                desc_en: "Micro-peeling gel cleanser for face and body designed to unclog pores and refine blemish-prone skin texture."
+                            }
+                        ]
+                    },
+                    {
+                        id: "lrp-lipikar",
+                        name_ar: "جفاف البشرة والتهاب الجلد التأتبي (Lipikar)",
+                        name_en: "Xerosis & Atopic Dermatitis (Lipikar)",
+                        icon: "hydra",
+                        accent: "#2563eb",
+                        products: [
+                            {
+                                id: "lipikar-baume-apm",
+                                name_ar: "Lipikar Baume AP+M",
+                                name_en: "Lipikar Baume AP+M",
+                                price: "$26",
+                                image: graphicSvg("#dbeafe", "#2563eb", "hydra"),
+                                desc_ar: "بلسم ترميمي غني بالدهون لدعم توازن ميكروبيوم البشرة وتهدئة الجفاف الشديد والحكة للبشرة الحساسة والمعرضة للأكزيما.",
+                                desc_en: "Triple-action replenishing balm supporting skin microbiome balance and soothing dry, itch-prone sensitive skin."
+                            },
+                            {
+                                id: "lipikar-lait-urea-10",
+                                name_ar: "Lipikar Lait Urea 10%",
+                                name_en: "Lipikar Lait Urea 10%",
+                                price: "$24",
+                                image: graphicSvg("#dbeafe", "#1d4ed8", "hydra"),
+                                desc_ar: "لوشن مرطب مكثف بتركيز 10% يوريا لتنعيم البشرة شديدة الجفاف والخشنة ومنحها ترطيباً يدوم.",
+                                desc_en: "Ultra-hydrating 10% urea lotion formulated to smooth very dry, rough skin with lasting moisture."
+                            }
+                        ]
+                    },
+                    {
+                        id: "lrp-cicaplast",
+                        name_ar: "ترميم البشرة والتئام الجروح (Cicaplast)",
+                        name_en: "Skin Recovery & Barrier Care (Cicaplast)",
+                        icon: "heal",
+                        accent: "#0d9488",
+                        products: [
+                            {
+                                id: "cicaplast-gel-b5",
+                                name_ar: "Cicaplast Gel B5",
+                                name_en: "Cicaplast Gel B5",
+                                price: "$22",
+                                image: graphicSvg("#ccfbf1", "#0d9488", "heal"),
+                                desc_ar: "جل مسرّع لتعافي البشرة يحتوي على بانثينول 5% لدعم ترميم الحاجز الجلدي بعد الإجراءات أو التهيج السطحي.",
+                                desc_en: "Skin recovery accelerator gel with 5% panthenol to support epidermal barrier repair."
+                            }
+                        ]
+                    },
+                    {
+                        id: "lrp-anthelios",
+                        name_ar: "الحماية من الشمس (Anthelios)",
+                        name_en: "Photoprotection (Anthelios)",
+                        icon: "sun",
+                        accent: "#d97706",
+                        products: [
+                            {
+                                id: "anthelios-dry-touch",
+                                name_ar: "Anthelios Dry Touch Sunscreen",
+                                name_en: "Anthelios Dry Touch Sunscreen",
+                                price: "$23",
+                                image: graphicSvg("#fef3c7", "#d97706", "sun"),
+                                desc_ar: "واقي شمس واسع الطيف بملمس جاف غير لامع مناسب للبشرة المختلطة والدهنية.",
+                                desc_en: "Broad-spectrum sunscreen with a dry-touch matte finish tailored for combination to oily skin."
+                            },
+                            {
+                                id: "anthelios-mineral-spf50",
+                                name_ar: "Anthelios Mineral Lotion SPF 50+",
+                                name_en: "Anthelios Mineral Lotion SPF 50+",
+                                price: "$27",
+                                image: graphicSvg("#fef3c7", "#b45309", "sun"),
+                                desc_ar: "لوشن حماية معدني SPF 50+ للبشرة الحساسة التي تتحسس من الفلاتر الكيميائية.",
+                                desc_en: "Mineral SPF 50+ lotion formulated for sensitive skin intolerant to chemical UV filters."
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "cerave",
+                name_ar: "CeraVe | سيرافي",
+                name_en: "CeraVe",
+                desc_ar: "تركيبات غنية بالسيراميدات الثلاثة الأساسية وتقنية MVE لترطيب مستمر ودعم حاجز البشرة.",
+                desc_en: "Formulas with three essential ceramides and MVE delivery for sustained barrier hydration.",
+                subcategories: [
+                    {
+                        id: "cerave-cleansers",
+                        name_ar: "المنظفات والغسولات (Cleansers)",
+                        name_en: "Cleansers",
+                        icon: "hydra",
+                        accent: "#0284c7",
+                        products: [
+                            {
+                                id: "cerave-hydrating-cleanser",
+                                name_ar: "CeraVe Hydrating Cleanser",
+                                name_en: "CeraVe Hydrating Cleanser",
+                                price: "$16",
+                                image: graphicSvg("#e0f2fe", "#0284c7", "hydra"),
+                                desc_ar: "غسول مرطب غير رغوي بالسيراميدات وحمض الهيالورونيك للبشرة العادية إلى الجافة دون إزالة الرطوبة الطبيعية.",
+                                desc_en: "Non-foaming hydrating cleanser with ceramides and hyaluronic acid for normal-to-dry skin."
+                            },
+                            {
+                                id: "cerave-sa-cleanser",
+                                name_ar: "CeraVe Renewing SA Cleanser",
+                                name_en: "CeraVe Renewing SA Cleanser",
+                                price: "$17",
+                                image: graphicSvg("#e0f2fe", "#0369a1", "acne"),
+                                desc_ar: "غسول بحمض الساليسيليك والسيراميدات لتقشير لطيف وتنعيم البشرة الخشنة أو المعرضة للشوائب.",
+                                desc_en: "Salicylic acid and ceramide cleanser that gently exfoliates and smooths rough or blemish-prone skin."
+                            }
+                        ]
+                    },
+                    {
+                        id: "cerave-moisturizers",
+                        name_ar: "المرطبات والترطيب العميق (Moisturizers)",
+                        name_en: "Moisturizers",
+                        icon: "heal",
+                        accent: "#2563eb",
+                        products: [
+                            {
+                                id: "cerave-moisturizing-cream",
+                                name_ar: "CeraVe Moisturizing Cream",
+                                name_en: "CeraVe Moisturizing Cream",
+                                price: "$19",
+                                image: graphicSvg("#dbeafe", "#2563eb", "heal"),
+                                desc_ar: "كريم مرطب غني للبشرة الجافة جداً والوجه والجسم بتركيبة غير مسببة للانسداد وخالية من العطور.",
+                                desc_en: "Rich barrier moisturizer for dry skin on face and body; non-comedogenic and fragrance-free."
+                            },
+                            {
+                                id: "cerave-am-spf30",
+                                name_ar: "CeraVe AM Facial Moisturizing Lotion SPF 30",
+                                name_en: "CeraVe AM Facial Moisturizing Lotion SPF 30",
+                                price: "$20",
+                                image: graphicSvg("#fef3c7", "#d97706", "sun"),
+                                desc_ar: "مرطب صباحي للوجه مع حماية SPF 30 وسيراميدات لدعم الحاجز الواقي نهاراً.",
+                                desc_en: "Morning facial lotion with SPF 30 protection and ceramides to support daytime barrier defense."
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "vichy",
+                name_ar: "VICHY | فيشي",
+                name_en: "Vichy",
+                desc_ar: "عناية بالبشرة والشعر مدعومة بالمياه البركانية الغنية بالمعادن لتقوية فروة الرأس وحماية الشمس.",
+                desc_en: "Skincare and haircare enriched with volcanic mineralizing water for scalp vitality and UV defense.",
+                subcategories: [
+                    {
+                        id: "vichy-dercos",
+                        name_ar: "عناية الشعر والقشرة (Dercos)",
+                        name_en: "Hair & Scalp Care (Dercos)",
+                        icon: "hair",
+                        accent: "#059669",
+                        products: [
+                            {
+                                id: "vichy-dercos-antidandruff",
+                                name_ar: "Dercos Anti-Dandruff Shampoo",
+                                name_en: "Dercos Anti-Dandruff Shampoo",
+                                price: "$22",
+                                image: graphicSvg("#d1fae5", "#059669", "hair"),
+                                desc_ar: "شامبو علاجي للقشرة يحتوي على ثنائي كبريتيد السيلينيوم وحمض الساليسيليك لتهدئة فروة الرأس وتقليل القشرة.",
+                                desc_en: "Anti-dandruff treatment shampoo formulated with selenium disulfide and salicylic acid to soothe the scalp."
+                            },
+                            {
+                                id: "vichy-dercos-energy",
+                                name_ar: "Dercos Energy+ Fortifying Shampoo",
+                                name_en: "Dercos Energy+ Fortifying Shampoo",
+                                price: "$21",
+                                image: graphicSvg("#d1fae5", "#047857", "hair"),
+                                desc_ar: "شامبو مقوٍ للشعر بتركيبة تحتوي على أمينكسيل ونياسيناميد لدعم قوة الألياف الشعرية.",
+                                desc_en: "Fortifying shampoo with aminexil and niacinamide to help strengthen hair fibers."
+                            }
+                        ]
+                    },
+                    {
+                        id: "vichy-capital-soleil",
+                        name_ar: "حماية الشمس (Capital Soleil)",
+                        name_en: "Sun Protection (Capital Soleil)",
+                        icon: "sun",
+                        accent: "#ea580c",
+                        products: [
+                            {
+                                id: "capital-soleil-uv-matte",
+                                name_ar: "Capital Soleil UV Matte SPF 60",
+                                name_en: "Capital Soleil UV Matte SPF 60",
+                                price: "$24",
+                                image: graphicSvg("#ffedd5", "#ea580c", "sun"),
+                                desc_ar: "حماية عالية SPF 60 بلمسة مطفية مضادة للمعان ومقاومة للماء والتعرق.",
+                                desc_en: "High SPF 60 UV protection with an anti-shine matte finish and water/sweat resistance."
+                            }
+                        ]
+                    }
+                ]
+            }
+        ];
 
         const translations = {
             ar: {
@@ -230,17 +481,26 @@
                 desc: "العناية المبنية على المشكلة والموجهة بأحدث المعايير العلمية.",
                 nav_categories: "الواجهة والأقسام",
                 nav_cart: "عربة التسوق",
-                nav_chat: "Chat Tapputi",
+                nav_chat: "شات تابوتي",
                 nav_about: "من نحن",
                 nav_settings: "الإعدادات",
                 sections_title: "التصنيفات العلمية والأقسام",
                 loading_text: "جار التحميل",
-                explore: "استكشف المحتوى ←",
-                empty: "القسم فارغ حالياً",
-                back: "← العودة للأقسام الرئيسية",
-                chat_title: "Chat Tapputi",
-                chat_badge: "قيد الإنشاء",
-                chat_desc: "نموذج الذكاء الاصطناعي اللغوي الخاص بمنصة تابوتي قيد التطوير والتدريب لتقديم استشارات علمية دقيقة مستقبلاً.",
+                explore: "استعراض القوائم ←",
+                back_cats: "← العودة للأقسام الرئيسية",
+                back_sub: "← العودة للتصنيفات الفرعية",
+                back_prods: "← العودة للمنتجات",
+                subcats_label: "القوائم والتصنيفات الفرعية",
+                view_products: "عرض المنتجات",
+                details_btn: "تفاصيل المنتج",
+                add_to_cart: "إضافة لعربة التسوق",
+                added_to_cart: "تمت الإضافة إلى العربة",
+                ask_tapputi: "اسأل شات تابوتي",
+                chat_title: "شات تابوتي",
+                chat_badge: "المساعد الصيدلاني والجلدي الذكي",
+                chat_desc: "اسأل شات تابوتي عن التركيبات، آلية العمل، أو ملاءمة المنتج لروتين العناية.",
+                chat_placeholder: "اكتب سؤالك العلمي أو الصيدلاني هنا...",
+                chat_send: "إرسال السؤال",
                 about_title: "من نحن",
                 about_subtitle: "فريق العمل المطور لمشروع منصة تابوتي",
                 about_desc: "نعمل على تقديم منصة ذكية ومتقدمة تعتمد على مبدأ العناية الموجهة والمبنية على المشكلة لتوفير أرقى الحلول العلمية.",
@@ -256,6 +516,7 @@
                 theme_3: "فاتح نقي (Light Mode)",
                 cart_title: "عربة التسوق",
                 cart_empty: "عربة التسوق فارغة حالياً.",
+                remove_item: "حذف",
                 apply: "تطبيق التغييرات"
             },
             en: {
@@ -265,17 +526,26 @@
                 desc: "Problem-based care guided by the latest scientific standards.",
                 nav_categories: "Interface & Categories",
                 nav_cart: "Shopping Cart",
-                nav_chat: "Chat Tapputi",
+                nav_chat: "شات تابوتي",
                 nav_about: "About Us",
                 nav_settings: "Settings",
                 sections_title: "Scientific Categories",
                 loading_text: "Loading",
-                explore: "Explore Content →",
-                empty: "Category is currently empty",
-                back: "← Back to Main Categories",
-                chat_title: "Chat Tapputi",
-                chat_badge: "Under Construction",
-                chat_desc: "Tapputi's linguistic AI model is currently under development to provide accurate scientific consultations in the future.",
+                explore: "Browse Subcategories →",
+                back_cats: "← Back to Main Categories",
+                back_sub: "← Back to Subcategories",
+                back_prods: "← Back to Products",
+                subcats_label: "Dropdowns & Subcategories",
+                view_products: "View Products",
+                details_btn: "More Details",
+                add_to_cart: "Add to Cart",
+                added_to_cart: "Added to Cart",
+                ask_tapputi: "Ask شات تابوتي",
+                chat_title: "شات تابوتي",
+                chat_badge: "Smart Derm & Pharmacy Assistant",
+                chat_desc: "Ask شات تابوتي about active ingredients, mechanism of action, or skincare routine fit.",
+                chat_placeholder: "Type your scientific or pharmaceutical question...",
+                chat_send: "Send Question",
                 about_title: "About Us",
                 about_subtitle: "Development team of Tapputi Platform",
                 about_desc: "We strive to provide a smart, advanced platform based on problem-oriented care to offer top scientific solutions.",
@@ -291,6 +561,7 @@
                 theme_3: "Light Mode",
                 cart_title: "Shopping Cart",
                 cart_empty: "Your shopping cart is currently empty.",
+                remove_item: "Remove",
                 apply: "Apply Changes"
             }
         };
@@ -306,17 +577,27 @@
             }
         }
 
-        function renderJumpingLoader() {
-            return `
-                <div class="col-span-full flex items-center justify-center gap-3 py-10 text-sm font-semibold text-slate-400">
-                    <span>${t('loading_text')}</span>
-                    <span class="inline-flex items-center gap-1.5" aria-hidden="true">
-                        <span class="jumping-dot"></span>
-                        <span class="jumping-dot"></span>
-                        <span class="jumping-dot"></span>
-                    </span>
-                </div>
-            `;
+        function updateCartBadges() {
+            document.querySelectorAll('.cart-count-badge').forEach(badge => {
+                badge.innerText = cartItems.length;
+            });
+        }
+
+        function addToCart(productId) {
+            const found = findProductById(productId);
+            if (!found) return;
+            cartItems.push(found);
+            updateCartBadges();
+        }
+
+        function findProductById(productId) {
+            for (const brand of CATALOG) {
+                for (const sub of brand.subcategories) {
+                    const prod = sub.products.find(p => p.id === productId);
+                    if (prod) return { ...prod, brandNameAr: brand.name_ar, brandNameEn: brand.name_en };
+                }
+            }
+            return null;
         }
 
         function updateStaticTexts() {
@@ -353,7 +634,7 @@
                 const btn = document.getElementById(`nav-${v}`);
                 if (btn) {
                     btn.className = v === viewName
-                        ? "w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition bg-blue-600 text-white shadow-lg shadow-blue-600/25 cursor-pointer"
+                        ? "w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition bg-blue-600 text-white shadow-lg shadow-blue-600/25 cursor-pointer"
                         : inactiveNavClass;
                 }
 
@@ -372,7 +653,8 @@
             else if (viewName === 'settings') loadSettingsView();
         }
 
-        async function loadCategoriesView() {
+        // 1. عرض التصنيفات الرئيسية
+        function loadCategoriesView() {
             const container = document.getElementById('dynamic-content');
             container.innerHTML = `
                 <div class="flex items-center justify-between mb-6 border-b border-slate-700/30 pb-3">
@@ -381,75 +663,196 @@
                         ${t('sections_title')}
                     </h2>
                 </div>
-                <div id="categories-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    ${renderJumpingLoader()}
-                </div>
+                <div id="categories-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
             `;
 
-            try {
-                const response = await fetch(`${API_BASE_URL}/api/categories`);
-                const data = await response.json();
-                const grid = document.getElementById('categories-grid');
-                grid.innerHTML = '';
+            const grid = document.getElementById('categories-grid');
+            CATALOG.forEach(brand => {
+                const card = document.createElement('div');
+                card.className = "card-theme p-6 rounded-2xl cursor-pointer flex flex-col justify-between group";
+                card.onclick = () => openBrandDropdowns(brand.id);
 
-                const categories = data.categories || [];
-                if (categories.length === 0) {
-                    grid.innerHTML = `<p class="col-span-full text-center py-8">${t('empty')}</p>`;
-                    hideSplashLoader();
-                    return;
-                }
+                const name = currentLang === 'ar' ? brand.name_ar : brand.name_en;
+                const desc = currentLang === 'ar' ? brand.desc_ar : brand.desc_en;
 
-                categories.forEach(cat => {
-                    const card = document.createElement('div');
-                    card.className = "card-theme p-6 rounded-2xl cursor-pointer flex flex-col justify-between group";
-                    card.onclick = () => openCategoryDetail(cat);
+                card.innerHTML = `
+                    <div>
+                        <h3 class="text-lg font-bold mb-2 group-hover:text-blue-500 transition">${name}</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed mb-4">${desc}</p>
+                    </div>
+                    <div class="flex items-center text-xs font-semibold text-blue-500">
+                        ${t('explore')}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
 
-                    const name = currentLang === 'ar' ? cat.name_ar : cat.name_en;
-                    const desc = currentLang === 'ar' ? cat.desc_ar : cat.desc_en;
-
-                    card.innerHTML = `
-                        <div>
-                            <h3 class="text-lg font-bold mb-2 group-hover:text-blue-500 transition">${name}</h3>
-                            <p class="text-sm text-slate-400 leading-relaxed mb-4">${desc}</p>
-                        </div>
-                        <div class="flex items-center text-xs font-semibold text-blue-500">
-                            ${t('explore')}
-                        </div>
-                    `;
-                    grid.appendChild(card);
-                });
-                hideSplashLoader();
-            } catch (error) {
-                console.error(error);
-                document.getElementById('categories-grid').innerHTML = renderJumpingLoader();
-            }
+            hideSplashLoader();
         }
 
-        function openCategoryDetail(cat) {
-            const name = currentLang === 'ar' ? cat.name_ar : cat.name_en;
+        // 2. قوائم منسدلة بصور غرافيك بسيطة وتصنيفات فرعية عند النقر على القسم
+        function openBrandDropdowns(brandId) {
+            const brand = CATALOG.find(b => b.id === brandId);
+            if (!brand) return;
+
+            const brandName = currentLang === 'ar' ? brand.name_ar : brand.name_en;
             const container = document.getElementById('dynamic-content');
+
+            const dropdownsHtml = brand.subcategories.map((sub, idx) => {
+                const subName = currentLang === 'ar' ? sub.name_ar : sub.name_en;
+                const imgSrc = graphicSvg("#1e293b", sub.accent, sub.icon);
+                const openAttr = idx === 0 ? "open" : "";
+
+                return `
+                    <details ${openAttr} class="card-theme rounded-2xl overflow-hidden mb-4">
+                        <summary class="list-none flex items-center justify-between p-4 cursor-pointer select-none">
+                            <div class="flex items-center gap-3.5">
+                                <img src="${imgSrc}" alt="${subName}" class="w-12 h-12 rounded-xl shrink-0 border border-slate-700/40">
+                                <div>
+                                    <h3 class="font-bold text-base">${subName}</h3>
+                                    <span class="text-xs text-slate-400">${sub.products.length} ${currentLang === 'ar' ? 'منتجات' : 'products'}</span>
+                                </div>
+                            </div>
+                            <span class="text-blue-500 font-bold text-lg">▾</span>
+                        </summary>
+                        <div class="px-4 pb-4 pt-2 border-t border-slate-700/30 flex items-center justify-between gap-3">
+                            <span class="text-xs text-slate-400">${currentLang === 'ar' ? 'انتقل إلى منتجات هذا التصنيف الفرعي' : 'Open products in this subcategory'}</span>
+                            <button onclick="openSubcategoryProducts('${brand.id}', '${sub.id}')" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition cursor-pointer shrink-0">
+                                ${t('view_products')}
+                            </button>
+                        </div>
+                    </details>
+                `;
+            }).join("");
+
             container.innerHTML = `
                 <button onclick="switchView('categories')" class="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-slate-400 hover:text-blue-500 bg-slate-800/30 hover:bg-slate-800/50 px-4 py-2 rounded-xl border border-slate-700/30 transition cursor-pointer">
-                    ${t('back')}
+                    ${t('back_cats')}
                 </button>
-                <div class="card-theme p-8 rounded-2xl">
-                    <h2 class="text-2xl font-bold mb-2">${name}</h2>
-                    <div class="text-center py-16 border-2 border-dashed border-slate-700/40 rounded-xl bg-slate-900/10 mt-4">
-                        <p class="text-slate-400 font-medium text-base">${t('empty')}</p>
+                <div class="mb-6">
+                    <h2 class="text-2xl font-extrabold mb-1">${brandName}</h2>
+                    <p class="text-xs text-slate-400">${t('subcats_label')}</p>
+                </div>
+                <div>${dropdownsHtml}</div>
+            `;
+        }
+
+        // 3. عرض منتجات التصنيف الفرعي كمتجر إلكتروني مع زر علامة التعجب (!)
+        function openSubcategoryProducts(brandId, subId) {
+            const brand = CATALOG.find(b => b.id === brandId);
+            const sub = brand?.subcategories.find(s => s.id === subId);
+            if (!sub) return;
+
+            const subName = currentLang === 'ar' ? sub.name_ar : sub.name_en;
+            const container = document.getElementById('dynamic-content');
+
+            const productsHtml = sub.products.map(prod => {
+                const prodName = currentLang === 'ar' ? prod.name_ar : prod.name_en;
+                return `
+                    <div class="card-theme p-5 rounded-2xl flex flex-col justify-between gap-4">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <img src="${prod.image}" alt="${prodName}" class="w-14 h-14 rounded-xl shrink-0 border border-slate-700/40">
+                                <div>
+                                    <h3 class="font-bold text-base leading-snug">${prodName}</h3>
+                                    <span class="text-xs font-bold text-blue-500">${prod.price}</span>
+                                </div>
+                            </div>
+                            <button onclick="openProductDetails('${prod.id}', '${brand.id}', '${sub.id}')" title="${t('details_btn')}" aria-label="${t('details_btn')}" class="w-9 h-9 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/30 font-extrabold text-base flex items-center justify-center transition cursor-pointer shrink-0">
+                                !
+                            </button>
+                        </div>
+                        <button onclick="addToCart('${prod.id}'); this.innerText='${t('added_to_cart')}'" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition cursor-pointer">
+                            ${t('add_to_cart')}
+                        </button>
+                    </div>
+                `;
+            }).join("");
+
+            container.innerHTML = `
+                <button onclick="openBrandDropdowns('${brand.id}')" class="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-slate-400 hover:text-blue-500 bg-slate-800/30 hover:bg-slate-800/50 px-4 py-2 rounded-xl border border-slate-700/30 transition cursor-pointer">
+                    ${t('back_sub')}
+                </button>
+                <h2 class="text-xl font-bold mb-5">${subName}</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${productsHtml}</div>
+            `;
+        }
+
+        // 4. تفاصيل المنتج عند الضغط على علامة التعجب (!): صورة + وصف + تحت الصورة خياران
+        function openProductDetails(productId, brandId, subId) {
+            const prod = findProductById(productId);
+            if (!prod) return;
+
+            const prodName = currentLang === 'ar' ? prod.name_ar : prod.name_en;
+            const prodDesc = currentLang === 'ar' ? prod.desc_ar : prod.desc_en;
+            const container = document.getElementById('dynamic-content');
+
+            container.innerHTML = `
+                <button onclick="openSubcategoryProducts('${brandId}', '${subId}')" class="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-slate-400 hover:text-blue-500 bg-slate-800/30 hover:bg-slate-800/50 px-4 py-2 rounded-xl border border-slate-700/30 transition cursor-pointer">
+                    ${t('back_prods')}
+                </button>
+                <div class="card-theme p-6 md:p-8 rounded-2xl max-w-2xl mx-auto">
+                    <div class="flex flex-col items-center text-center">
+                        <img src="${prod.image}" alt="${prodName}" class="w-32 h-32 rounded-2xl border border-slate-700/40 mb-4 shadow-md">
+                        <h2 class="text-2xl font-extrabold mb-1">${prodName}</h2>
+                        <span class="text-sm font-bold text-blue-500 mb-4">${prod.price}</span>
+                        <p class="text-sm text-slate-300 leading-relaxed mb-6">${prodDesc}</p>
+                    </div>
+
+                    <!-- خياران تحت الصورة -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-700/30">
+                        <button onclick="addToCart('${prod.id}'); this.innerText='${t('added_to_cart')}'" class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition cursor-pointer shadow-lg shadow-blue-600/25">
+                            ${t('add_to_cart')}
+                        </button>
+                        <button onclick="askTapputiAbout('${prodName.replace(/'/g, "\\'")}')" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition cursor-pointer shadow-lg shadow-emerald-600/25">
+                            ${t('ask_tapputi')}
+                        </button>
                     </div>
                 </div>
             `;
+        }
+
+        function askTapputiAbout(productName) {
+            pendingChatPrompt = currentLang === 'ar'
+                ? `ما هي أبرز المعلومات العلمية واستخدامات منتج ${productName}؟`
+                : `What are the key scientific details and uses of ${productName}?`;
+            switchView('chat');
         }
 
         function loadCartView() {
             const container = document.getElementById('dynamic-content');
-            container.innerHTML = `
-                <div class="card-theme p-8 rounded-2xl max-w-xl mx-auto mt-6 text-center">
-                    <div class="w-16 h-16 mx-auto mb-4 bg-blue-950/60 border border-blue-800/50 rounded-2xl flex items-center justify-center text-blue-400">
-                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            if (cartItems.length === 0) {
+                container.innerHTML = `
+                    <div class="card-theme p-8 rounded-2xl max-w-xl mx-auto mt-6 text-center">
+                        <h2 class="text-2xl font-bold mb-2">${t('cart_title')}</h2>
+                        <p class="text-slate-400 text-sm">${t('cart_empty')}</p>
                     </div>
-                    <h2 class="text-2xl font-bold mb-2">${t('cart_title')}</h2>
-                    <p class="text-slate-400 text-sm mb-6">${t('cart_empty')}</p>
+                `;
+                return;
+            }
+
+            const itemsList = cartItems.map((item, index) => {
+                const name = currentLang === 'ar' ? item.name_ar : item.name_en;
+                return `
+                    <div class="flex items-center justify-between p-4 rounded-xl border border-slate-700/30 mb-3">
+                        <div class="flex items-center gap-3">
+                            <img src="${item.image}" alt="${name}" class="w-11 h-11 rounded-lg">
+                            <div>
+                                <div class="font-bold text-sm">${name}</div>
+                                <div class="text-xs text-blue-500 font-semibold">${item.price}</div>
+                            </div>
+                        </div>
+                        <button onclick="cartItems.splice(${index}, 1); updateCartBadges(); loadCartView();" class="text-xs font-bold text-red-400 hover:text-red-300 cursor-pointer">
+                            ${t('remove_item')}
+                        </button>
+                    </div>
+                `;
+            }).join("");
+
+            container.innerHTML = `
+                <div class="card-theme p-8 rounded-2xl max-w-xl mx-auto mt-6">
+                    <h2 class="text-2xl font-bold mb-5">${t('cart_title')}</h2>
+                    ${itemsList}
                 </div>
             `;
         }
@@ -457,19 +860,52 @@
         function loadChatView() {
             const container = document.getElementById('dynamic-content');
             container.innerHTML = `
-                <div class="card-theme p-10 rounded-2xl text-center max-w-xl mx-auto mt-6">
-                    <div class="w-16 h-16 mx-auto mb-4 bg-blue-950/60 border border-blue-800/50 rounded-2xl flex items-center justify-center text-blue-400">
-                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                <div class="card-theme p-8 rounded-2xl max-w-2xl mx-auto mt-6">
+                    <div class="text-center mb-6">
+                        <h2 class="text-2xl font-extrabold mb-2">${t('chat_title')}</h2>
+                        <span class="inline-block px-3 py-1 text-xs font-semibold text-blue-400 bg-blue-950/60 border border-blue-800/50 rounded-full mb-3">
+                            ${t('chat_badge')}
+                        </span>
+                        <p class="text-slate-400 text-sm">${t('chat_desc')}</p>
                     </div>
-                    <h2 class="text-2xl font-bold mb-2">${t('chat_title')}</h2>
-                    <span class="inline-block px-3 py-1 text-xs font-semibold text-amber-500 bg-amber-950/40 border border-amber-700/40 rounded-full mb-4">
-                        ${t('chat_badge')}
-                    </span>
-                    <p class="text-slate-400 text-sm leading-relaxed">
-                        ${t('chat_desc')}
-                    </p>
+                    <div id="chat-log" class="space-y-3 mb-4 max-h-72 overflow-y-auto p-3 rounded-xl border border-slate-700/30 text-sm"></div>
+                    <div class="flex gap-2">
+                        <input id="chat-input" type="text" value="${pendingChatPrompt}" placeholder="${t('chat_placeholder')}" class="flex-1 px-4 py-3 rounded-xl bg-slate-900/50 border border-slate-700/50 text-sm focus:outline-none focus:border-blue-500">
+                        <button onclick="sendChatMessage()" class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition cursor-pointer shrink-0">
+                            ${t('chat_send')}
+                        </button>
+                    </div>
                 </div>
             `;
+            pendingChatPrompt = "";
+        }
+
+        async function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const log = document.getElementById('chat-log');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            log.innerHTML += `<div class="p-3 rounded-xl bg-blue-600/20 border border-blue-500/30 font-semibold">${msg}</div>`;
+            input.value = "";
+            const loadingId = "loading-" + Date.now();
+            log.innerHTML += `<div id="${loadingId}" class="text-xs text-slate-400">${t('loading_text')}...</div>`;
+            log.scrollTop = log.scrollHeight;
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/api/chat`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message: msg })
+                });
+                const data = await res.json();
+                document.getElementById(loadingId)?.remove();
+                log.innerHTML += `<div class="p-3 rounded-xl bg-slate-800/50 border border-slate-700/40 leading-relaxed">${data.reply || data.error || "..."}</div>`;
+            } catch (err) {
+                document.getElementById(loadingId)?.remove();
+                log.innerHTML += `<div class="p-3 rounded-xl bg-slate-800/50 border border-slate-700/40 text-slate-400">${currentLang === 'ar' ? 'المساعد جاهز للربط مع خادم الذكاء الاصطناعي في بايثون.' : 'Assistant ready to connect to Python AI backend.'}</div>`;
+            }
+            log.scrollTop = log.scrollHeight;
         }
 
         function loadAboutView() {
@@ -610,7 +1046,6 @@
             updateStaticTexts();
             switchView('categories');
 
-            // إيقاف أنيميشن الترحيب تلقائياً بعد انتهاء دوراته (4.8 ثانية)
             setTimeout(() => {
                 const welcomeHeader = document.getElementById('welcome-header');
                 if (welcomeHeader) {
@@ -618,7 +1053,7 @@
                 }
             }, 4800);
 
-            setTimeout(hideSplashLoader, 6000);
+            setTimeout(hideSplashLoader, 1200);
         });
     </script>
 </body>
