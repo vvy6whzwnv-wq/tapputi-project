@@ -7,14 +7,33 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { 
-            font-family: 'Cairo', sans-serif; 
+        body {
+            font-family: 'Cairo', sans-serif;
             transition: background-color 0.3s ease, color 0.3s ease;
         }
-        /* الثيمات المختلفة */
         body.theme-royal-blue { background-color: #0f172a; color: #f8fafc; }
         body.theme-dark-slate { background-color: #090d16; color: #f1f5f9; }
         body.theme-light { background-color: #f8fafc; color: #0f172a; }
+
+        /* شاشة التحميل الفورية */
+        #splash-loader {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            background-color: #0f172a;
+            color: #f8fafc;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+        #splash-loader.hidden-loader {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
 
         .card-theme {
             transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
@@ -30,7 +49,6 @@
             border: 1px solid rgba(255, 255, 255, 0.08);
         }
 
-        /* استشعار اللمس بالماوس في الدسكتوب فقط */
         @media (hover: hover) and (pointer: fine) {
             body.theme-light .card-theme:hover {
                 transform: translateY(-3px);
@@ -44,18 +62,18 @@
             }
         }
 
-        /* تحسين تباين النصوص الثانوية في الثيم الفاتح */
         body.theme-light .text-slate-400 { color: #475569; }
         body.theme-light .text-slate-300 { color: #334155; }
 
-        /* أنيميشن الترحيب المؤقت */
+        /* أنيميشن الترحيب ويتوقف بعد مدة محددة */
         @keyframes bounceSlow {
             0%, 100% { transform: translateY(0); }
             50% { transform: translateY(-6px); }
         }
-        .welcome-bounce { animation: bounceSlow 1.2s ease-in-out 3; }
+        .welcome-bounce {
+            animation: bounceSlow 1.2s ease-in-out 4 forwards;
+        }
 
-        /* أنيميشن النقاط الثلاث القافزة */
         @keyframes dotJump {
             0%, 80%, 100% {
                 transform: translateY(0);
@@ -80,7 +98,22 @@
 </head>
 <body class="min-h-screen flex flex-col md:flex-row theme-royal-blue pb-24 md:pb-0 pt-14 md:pt-0" id="body-element">
 
-    <!-- 1. الهيدر العلوي الخاص بالموبايل فقط (ثابت تماماً ولا يتحرك مع التمرير) -->
+    <!-- شاشة التحميل الفورية -->
+    <div id="splash-loader">
+        <div class="w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center font-extrabold text-white text-xl shadow-lg shadow-blue-600/30">
+            T
+        </div>
+        <div class="flex items-center gap-2.5 text-sm font-bold text-slate-200">
+            <span id="splash-text">جار التحميل</span>
+            <span class="inline-flex items-center gap-1.5" aria-hidden="true">
+                <span class="jumping-dot"></span>
+                <span class="jumping-dot"></span>
+                <span class="jumping-dot"></span>
+            </span>
+        </div>
+    </div>
+
+    <!-- 1. الهيدر العلوي للموبايل -->
     <header id="mobile-header" class="md:hidden fixed top-0 left-0 right-0 h-14 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 flex items-center justify-between z-50 transition-colors">
         <div class="flex items-center gap-2 cursor-pointer" onclick="switchView('categories')">
             <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-white text-sm shadow-md">
@@ -89,19 +122,17 @@
             <span id="mobile-header-title" class="font-bold text-sm text-slate-100">منصة تابوتي</span>
         </div>
         <div class="flex items-center gap-1">
-            <!-- زر الإعدادات للموبايل -->
             <button onclick="switchView('settings')" id="mob-top-settings" class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer" title="الإعدادات">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
             </button>
-            <!-- زر من نحن للموبايل -->
             <button onclick="switchView('about')" id="mob-top-about" class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer" title="من نحن">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             </button>
         </div>
     </header>
 
-    <!-- 2. الشريط الجانبي للدسكتوب والتابلت (على اليمين بالعربية وعلى اليسار بالإنجليزية) -->
-    <aside id="sidebar-element" class="hidden md:flex w-72 bg-slate-900 border-e border-slate-800 p-6 flex-col justify-between shrink-0 order-first transition-colors">
+    <!-- 2. الشريط الجانبي للدسكتوب والتابلت (يمين في العربية، يسار في الإنجليزية) -->
+    <aside id="sidebar-element" class="hidden md:flex w-72 bg-slate-900 border-e border-slate-800 p-6 flex-col justify-between shrink-0 transition-colors">
         <div>
             <div class="flex items-center gap-3 mb-8 pb-4 border-b border-slate-800/60">
                 <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center font-bold text-white text-lg shadow-lg shadow-blue-500/30">
@@ -113,7 +144,6 @@
                 </div>
             </div>
 
-            <!-- أزرار التنقل الرئيسية للدسكتوب -->
             <nav class="space-y-2">
                 <button onclick="switchView('categories')" id="nav-categories" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition bg-blue-600 text-white shadow-lg shadow-blue-600/25 cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
@@ -150,8 +180,6 @@
     <!-- محتوى الشاشة الرئيسي -->
     <main class="flex-1 p-6 md:p-12 overflow-y-auto">
         <div class="max-w-4xl mx-auto">
-            
-            <!-- الهيدر الترحيبي -->
             <header id="welcome-header" class="text-center my-8 welcome-bounce">
                 <span id="badge-text" class="inline-block px-3 py-1 text-xs font-semibold tracking-wider text-blue-400 bg-blue-950/60 border border-blue-800/50 rounded-full mb-3">
                     منصة تابوتي الذكية
@@ -164,15 +192,13 @@
                 </p>
             </header>
 
-            <!-- منطقة العرض الديناميكية -->
             <div id="dynamic-content"></div>
-
         </div>
     </main>
 
-    <!-- 3. الشريط السفلي للموبايل فقط -->
+    <!-- 3. الشريط السفلي للموبايل -->
     <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-800 flex justify-around items-center py-2 px-4 z-50 shadow-2xl backdrop-blur-md bg-opacity-95 transition-colors">
-        <button onclick="switchView('categories')" id="mob-nav-categories" class="flex flex-col items-center justify-center p-2 text-blue-500 text-xs font-semibold transition cursor-pointer">
+        <button onclick="switchView('categories')" id="mob-nav-categories" class="flex flex-col items-center justify-center p-2 text-blue-500 text-xs font-semibold transition cursor-pointer relative">
             <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
             <span data-i18n="nav_categories">الرئيسية</span>
         </button>
@@ -183,13 +209,15 @@
             <span class="absolute top-1 right-3 bg-blue-600 text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center">0</span>
         </button>
 
-        <button onclick="switchView('chat')" id="mob-nav-chat" class="flex flex-col items-center justify-center p-2 text-slate-400 hover:text-slate-200 text-xs font-semibold transition cursor-pointer">
+        <button onclick="switchView('chat')" id="mob-nav-chat" class="flex flex-col items-center justify-center p-2 text-slate-400 hover:text-slate-200 text-xs font-semibold transition cursor-pointer relative">
             <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
             <span data-i18n="nav_chat">Chat Tapputi</span>
         </button>
     </nav>
 
     <script>
+        const API_BASE_URL = "https://tapputi-project.onrender.com";
+
         let currentLang = 'ar';
         let currentTheme = 'theme-royal-blue';
         let currentView = 'categories';
@@ -271,6 +299,13 @@
             return translations[currentLang][key] || key;
         }
 
+        function hideSplashLoader() {
+            const loader = document.getElementById('splash-loader');
+            if (loader) {
+                loader.classList.add('hidden-loader');
+            }
+        }
+
         function renderJumpingLoader() {
             return `
                 <div class="col-span-full flex items-center justify-center gap-3 py-10 text-sm font-semibold text-slate-400">
@@ -285,17 +320,6 @@
         }
 
         function updateStaticTexts() {
-            document.getElementById('badge-text').innerText = t('badge');
-            document.getElementById('welcome-title').innerText = t('title');
-            document.getElementById('welcome-desc').innerText = t('desc');
-            document.getElementById('sidebar-title').innerText = t('brand_name');
-            document.getElementById('mobile-header-title').innerText = t('brand_name');
-            
-            document.querySelectorAll('[data-i18n]').forEach(el => {
-                const k = el.getAttribute('data-i18n');
-                el.innerText = t(k);
-            });
-
             const root = document.getElementById('html-root');
             if (currentLang === 'ar') {
                 root.setAttribute('dir', 'rtl');
@@ -304,6 +328,18 @@
                 root.setAttribute('dir', 'ltr');
                 root.setAttribute('lang', 'en');
             }
+
+            document.getElementById('badge-text').innerText = t('badge');
+            document.getElementById('welcome-title').innerText = t('title');
+            document.getElementById('welcome-desc').innerText = t('desc');
+            document.getElementById('sidebar-title').innerText = t('brand_name');
+            document.getElementById('mobile-header-title').innerText = t('brand_name');
+            document.getElementById('splash-text').innerText = t('loading_text');
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const k = el.getAttribute('data-i18n');
+                el.innerText = t(k);
+            });
         }
 
         function switchView(viewName) {
@@ -312,24 +348,20 @@
             const inactiveNavClass = isLight
                 ? "w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-600 hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
                 : "w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 cursor-pointer";
-            
+
             ['categories', 'cart', 'chat', 'about', 'settings'].forEach(v => {
                 const btn = document.getElementById(`nav-${v}`);
                 if (btn) {
-                    if (v === viewName) {
-                        btn.className = "w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition bg-blue-600 text-white shadow-lg shadow-blue-600/25 cursor-pointer";
-                    } else {
-                        btn.className = inactiveNavClass;
-                    }
+                    btn.className = v === viewName
+                        ? "w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition bg-blue-600 text-white shadow-lg shadow-blue-600/25 cursor-pointer"
+                        : inactiveNavClass;
                 }
 
                 const mobBtn = document.getElementById(`mob-nav-${v}`);
                 if (mobBtn) {
-                    if (v === viewName) {
-                        mobBtn.className = "flex flex-col items-center justify-center p-2 text-blue-500 text-xs font-semibold transition cursor-pointer relative";
-                    } else {
-                        mobBtn.className = "flex flex-col items-center justify-center p-2 text-slate-400 hover:text-slate-200 text-xs font-semibold transition cursor-pointer relative";
-                    }
+                    mobBtn.className = v === viewName
+                        ? "flex flex-col items-center justify-center p-2 text-blue-500 text-xs font-semibold transition cursor-pointer relative"
+                        : "flex flex-col items-center justify-center p-2 text-slate-400 hover:text-slate-200 text-xs font-semibold transition cursor-pointer relative";
                 }
             });
 
@@ -355,7 +387,7 @@
             `;
 
             try {
-                const response = await fetch('/api/categories');
+                const response = await fetch(`${API_BASE_URL}/api/categories`);
                 const data = await response.json();
                 const grid = document.getElementById('categories-grid');
                 grid.innerHTML = '';
@@ -363,6 +395,7 @@
                 const categories = data.categories || [];
                 if (categories.length === 0) {
                     grid.innerHTML = `<p class="col-span-full text-center py-8">${t('empty')}</p>`;
+                    hideSplashLoader();
                     return;
                 }
 
@@ -370,7 +403,7 @@
                     const card = document.createElement('div');
                     card.className = "card-theme p-6 rounded-2xl cursor-pointer flex flex-col justify-between group";
                     card.onclick = () => openCategoryDetail(cat);
-                    
+
                     const name = currentLang === 'ar' ? cat.name_ar : cat.name_en;
                     const desc = currentLang === 'ar' ? cat.desc_ar : cat.desc_en;
 
@@ -385,6 +418,7 @@
                     `;
                     grid.appendChild(card);
                 });
+                hideSplashLoader();
             } catch (error) {
                 console.error(error);
                 document.getElementById('categories-grid').innerHTML = renderJumpingLoader();
@@ -451,7 +485,7 @@
                             <p class="text-xs text-slate-400">${t('about_subtitle')}</p>
                         </div>
                     </div>
-                    
+
                     <p class="text-slate-300 text-sm mb-6 leading-relaxed">
                         ${t('about_desc')}
                     </p>
@@ -484,8 +518,7 @@
                 <div class="card-theme p-8 rounded-2xl max-w-xl mx-auto mt-6">
                     <h2 class="text-2xl font-bold mb-2">${t('settings_title')}</h2>
                     <p class="text-slate-400 text-sm mb-6">${t('settings_desc')}</p>
-                    
-                    <!-- إعدادات اللغة -->
+
                     <div class="mb-6 pb-6 border-b border-slate-700/30">
                         <label class="block text-sm font-semibold mb-3 text-blue-500">${t('lang_label')}</label>
                         <div class="space-y-2">
@@ -500,7 +533,6 @@
                         </div>
                     </div>
 
-                    <!-- إعدادات الثيمات -->
                     <div class="mb-6 pb-6 border-b border-slate-700/30">
                         <label class="block text-sm font-semibold mb-3 text-blue-500">${t('theme_label')}</label>
                         <div class="space-y-2">
@@ -519,12 +551,11 @@
                         </div>
                     </div>
 
-                    <!-- رقم الإصدار -->
                     <div class="mb-6 flex items-center justify-between p-3 rounded-xl bg-slate-500/10 border border-slate-500/20 text-sm">
                         <span class="text-slate-400">${t('version_label')}</span>
                         <span class="font-bold text-blue-500">${t('version_val')}</span>
                     </div>
-                    
+
                     <button onclick="applySettings()" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition cursor-pointer shadow-lg shadow-blue-600/30">
                         ${t('apply')}
                     </button>
@@ -543,7 +574,7 @@
                 currentTheme = selectedTheme.value;
                 const body = document.getElementById('body-element');
                 body.className = `min-h-screen flex flex-col md:flex-row ${currentTheme} pb-24 md:pb-0 pt-14 md:pt-0`;
-                
+
                 const sidebar = document.getElementById('sidebar-element');
                 const sidebarTitle = document.getElementById('sidebar-title');
                 const mobHeader = document.getElementById('mobile-header');
@@ -551,19 +582,19 @@
                 const mobBottomNav = document.getElementById('mobile-bottom-nav');
 
                 if (currentTheme === 'theme-light') {
-                    sidebar.className = "hidden md:flex w-72 bg-white border-e border-slate-200 p-6 flex-col justify-between shrink-0 order-first text-slate-800 transition-colors";
+                    sidebar.className = "hidden md:flex w-72 bg-white border-e border-slate-200 p-6 flex-col justify-between shrink-0 text-slate-800 transition-colors";
                     sidebarTitle.className = "font-bold text-slate-900 text-base";
                     mobHeader.className = "md:hidden fixed top-0 left-0 right-0 h-14 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 flex items-center justify-between z-50 transition-colors";
                     mobHeaderTitle.className = "font-bold text-sm text-slate-900";
                     mobBottomNav.className = "md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 flex justify-around items-center py-2 px-4 z-50 shadow-2xl backdrop-blur-md bg-opacity-95 transition-colors";
                 } else if (currentTheme === 'theme-dark-slate') {
-                    sidebar.className = "hidden md:flex w-72 bg-[#05070c] border-e border-slate-900 p-6 flex-col justify-between shrink-0 order-first transition-colors";
+                    sidebar.className = "hidden md:flex w-72 bg-[#05070c] border-e border-slate-900 p-6 flex-col justify-between shrink-0 transition-colors";
                     sidebarTitle.className = "font-bold text-slate-100 text-base";
                     mobHeader.className = "md:hidden fixed top-0 left-0 right-0 h-14 bg-[#05070c]/95 backdrop-blur-md border-b border-slate-900 px-4 flex items-center justify-between z-50 transition-colors";
                     mobHeaderTitle.className = "font-bold text-sm text-slate-100";
                     mobBottomNav.className = "md:hidden fixed bottom-0 left-0 right-0 bg-[#05070c] border-t border-slate-900 flex justify-around items-center py-2 px-4 z-50 shadow-2xl backdrop-blur-md bg-opacity-95 transition-colors";
                 } else {
-                    sidebar.className = "hidden md:flex w-72 bg-slate-900 border-e border-slate-800 p-6 flex-col justify-between shrink-0 order-first transition-colors";
+                    sidebar.className = "hidden md:flex w-72 bg-slate-900 border-e border-slate-800 p-6 flex-col justify-between shrink-0 transition-colors";
                     sidebarTitle.className = "font-bold text-slate-100 text-base";
                     mobHeader.className = "md:hidden fixed top-0 left-0 right-0 h-14 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 flex items-center justify-between z-50 transition-colors";
                     mobHeaderTitle.className = "font-bold text-sm text-slate-100";
@@ -579,13 +610,15 @@
             updateStaticTexts();
             switchView('categories');
 
-            // إيقاف قفز شاشة الترحيب بعد فترة قصيرة (3.6 ثانية)
+            // إيقاف أنيميشن الترحيب تلقائياً بعد انتهاء دوراته (4.8 ثانية)
             setTimeout(() => {
                 const welcomeHeader = document.getElementById('welcome-header');
                 if (welcomeHeader) {
                     welcomeHeader.classList.remove('welcome-bounce');
                 }
-            }, 3600);
+            }, 4800);
+
+            setTimeout(hideSplashLoader, 6000);
         });
     </script>
 </body>
