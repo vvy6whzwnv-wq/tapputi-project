@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>منصة تابوتي - Tapputi Platform</title>
+    <title>منصة CosmoTips - CosmoTips Platform</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -99,7 +99,7 @@
     <!-- شاشة التحميل الفورية -->
     <div id="splash-loader">
         <div class="w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center font-extrabold text-white text-xl shadow-lg shadow-blue-600/30">
-            T
+            C
         </div>
         <div class="flex items-center gap-2.5 text-sm font-bold text-slate-200">
             <span id="splash-text">جار التحميل</span>
@@ -115,9 +115,9 @@
     <header id="mobile-header" class="md:hidden fixed top-0 left-0 right-0 h-14 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 flex items-center justify-between z-50 transition-colors">
         <div class="flex items-center gap-2 cursor-pointer" onclick="switchView('categories')">
             <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-white text-sm shadow-md">
-                T
+                C
             </div>
-            <span id="mobile-header-title" class="font-bold text-sm text-slate-100">منصة تابوتي</span>
+            <span id="mobile-header-title" class="font-bold text-sm text-slate-100">CosmoTips</span>
         </div>
         <div class="flex items-center gap-1">
             <button onclick="switchView('settings')" id="mob-top-settings" class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer" title="الإعدادات">
@@ -134,11 +134,11 @@
         <div>
             <div class="flex items-center gap-3 mb-8 pb-4 border-b border-slate-800/60">
                 <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center font-bold text-white text-lg shadow-lg shadow-blue-500/30">
-                    T
+                    C
                 </div>
                 <div>
-                    <h2 id="sidebar-title" class="font-bold text-slate-100 text-base">منصة تابوتي</h2>
-                    <p class="text-xs text-blue-500">Tapputi Platform</p>
+                    <h2 id="sidebar-title" class="font-bold text-slate-100 text-base">CosmoTips</h2>
+                    <p class="text-xs text-blue-500">CosmoTips Platform</p>
                 </div>
             </div>
 
@@ -158,7 +158,7 @@
 
                 <button onclick="switchView('chat')" id="nav-chat" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 cursor-pointer">
                     <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
-                    <span data-i18n="nav_chat">شات تابوتي</span>
+                    <span data-i18n="nav_chat">Cosmo</span>
                 </button>
 
                 <button onclick="switchView('about')" id="nav-about" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 cursor-pointer">
@@ -174,7 +174,7 @@
         </div>
 
         <div class="pt-6 border-t border-slate-800/60 text-xs text-slate-500 text-center">
-            Tapputi Platform © 2026
+            CosmoTips Platform © 2026
         </div>
     </aside>
 
@@ -183,10 +183,10 @@
         <div class="max-w-4xl mx-auto">
             <header id="welcome-header" class="text-center my-8 welcome-bounce">
                 <span id="badge-text" class="inline-block px-3 py-1 text-xs font-semibold tracking-wider text-blue-400 bg-blue-950/60 border border-blue-800/50 rounded-full mb-3">
-                    منصة تابوتي الذكية
+                    منصة CosmoTips الذكية
                 </span>
                 <h1 id="welcome-title" class="text-3xl md:text-5xl font-extrabold tracking-tight text-blue-500 mb-3">
-                    مرحبًا بكم في منصة تابوتي!
+                    مرحبًا بكم في منصة CosmoTips!
                 </h1>
                 <p id="welcome-desc" class="text-slate-400 text-sm md:text-base max-w-xl mx-auto">
                     العناية المبنية على المشكلة والموجهة بأحدث المعايير العلمية.
@@ -212,7 +212,7 @@
 
         <button onclick="switchView('chat')" id="mob-nav-chat" class="flex flex-col items-center justify-center p-2 text-slate-400 hover:text-slate-200 text-xs font-semibold transition cursor-pointer relative">
             <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
-            <span data-i18n="nav_chat">شات تابوتي</span>
+            <span data-i18n="nav_chat">Cosmo</span>
         </button>
     </nav>
 
@@ -224,10 +224,11 @@
         let currentView = 'categories';
         let cartItems = [];
         let pendingChatPrompt = "";
+        let pendingProductContext = null;
+        const sessionId = "cosmo-" + Math.random().toString(36).slice(2, 10);
 
         const FALLBACK_IMG = "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=600&q=80";
 
-        // الأقسام الرئيسية والمنتجات بنمط المتجر الرقمي مع صور ووصف
         const STORE_CATEGORIES = [
             {
                 id: "acne-care",
@@ -357,13 +358,13 @@
 
         const translations = {
             ar: {
-                brand_name: "منصة تابوتي",
-                badge: "منصة تابوتي الذكية",
-                title: "مرحبًا بكم في منصة تابوتي!",
+                brand_name: "CosmoTips",
+                badge: "منصة CosmoTips الذكية",
+                title: "مرحبًا بكم في منصة CosmoTips!",
                 desc: "العناية المبنية على المشكلة والموجهة بأحدث المعايير العلمية.",
                 nav_categories: "الواجهة والأقسام",
                 nav_cart: "عربة التسوق",
-                nav_chat: "شات تابوتي",
+                nav_chat: "Cosmo",
                 nav_about: "من نحن",
                 nav_settings: "الإعدادات",
                 sections_title: "التصنيفات العلمية والأقسام",
@@ -374,14 +375,14 @@
                 details_btn: "المزيد من التفاصيل",
                 add_to_cart: "إضافة لعربة التسوق",
                 added_to_cart: "تمت الإضافة إلى العربة",
-                ask_tapputi: "اسأل شات تابوتي",
-                chat_title: "شات تابوتي",
-                chat_badge: "المساعد الصيدلاني والجلدي الذكي",
-                chat_desc: "اسأل شات تابوتي عن التركيبات، آلية العمل، أو ملاءمة المنتج لروتين العناية.",
+                ask_cosmo: "اسأل Cosmo",
+                chat_title: "Cosmo",
+                chat_badge: "المساعد الصيدلاني والجلدي الذكي لـ CosmoTips",
+                chat_desc: "اسأل Cosmo عن التركيبات، آلية العمل، أو ملاءمة المنتج لروتين العناية.",
                 chat_placeholder: "اكتب سؤالك العلمي أو الصيدلاني هنا...",
                 chat_send: "إرسال السؤال",
                 about_title: "من نحن",
-                about_subtitle: "فريق العمل المطور لمشروع منصة تابوتي",
+                about_subtitle: "فريق العمل المطور لمشروع CosmoTips",
                 about_desc: "نعمل على تقديم منصة ذكية ومتقدمة تعتمد على مبدأ العناية الموجهة والمبنية على المشكلة لتوفير أرقى الحلول العلمية.",
                 team_title: "أعضاء الفريق:",
                 settings_title: "إعدادات التطبيق والتفضيلات",
@@ -399,13 +400,13 @@
                 apply: "تطبيق التغييرات"
             },
             en: {
-                brand_name: "Tapputi Platform",
-                badge: "Smart Tapputi Platform",
-                title: "Welcome to Tapputi Platform!",
+                brand_name: "CosmoTips",
+                badge: "Smart CosmoTips Platform",
+                title: "Welcome to CosmoTips Platform!",
                 desc: "Problem-based care guided by the latest scientific standards.",
                 nav_categories: "Interface & Categories",
                 nav_cart: "Shopping Cart",
-                nav_chat: "شات تابوتي",
+                nav_chat: "Cosmo",
                 nav_about: "About Us",
                 nav_settings: "Settings",
                 sections_title: "Scientific Categories",
@@ -416,14 +417,14 @@
                 details_btn: "More Details",
                 add_to_cart: "Add to Cart",
                 added_to_cart: "Added to Cart",
-                ask_tapputi: "Ask شات تابوتي",
-                chat_title: "شات تابوتي",
-                chat_badge: "Smart Derm & Pharmacy Assistant",
-                chat_desc: "Ask شات تابوتي about active ingredients, mechanism of action, or skincare routine fit.",
+                ask_cosmo: "Ask Cosmo",
+                chat_title: "Cosmo",
+                chat_badge: "Smart Derm & Pharmacy Assistant for CosmoTips",
+                chat_desc: "Ask Cosmo about active ingredients, mechanism of action, or skincare routine fit.",
                 chat_placeholder: "Type your scientific or pharmaceutical question...",
                 chat_send: "Send Question",
                 about_title: "About Us",
-                about_subtitle: "Development team of Tapputi Platform",
+                about_subtitle: "Development team of CosmoTips Platform",
                 about_desc: "We strive to provide a smart, advanced platform based on problem-oriented care to offer top scientific solutions.",
                 team_title: "Team Members:",
                 settings_title: "App Settings & Preferences",
@@ -484,6 +485,7 @@
                 root.setAttribute('lang', 'en');
             }
 
+            document.title = currentLang === 'ar' ? "منصة CosmoTips - CosmoTips Platform" : "CosmoTips Platform";
             document.getElementById('badge-text').innerText = t('badge');
             document.getElementById('welcome-title').innerText = t('title');
             document.getElementById('welcome-desc').innerText = t('desc');
@@ -527,7 +529,6 @@
             else if (viewName === 'settings') loadSettingsView();
         }
 
-        // 1. عرض الأقسام الرئيسية القديمة
         function loadCategoriesView() {
             const container = document.getElementById('dynamic-content');
             container.innerHTML = `
@@ -564,7 +565,6 @@
             hideSplashLoader();
         }
 
-        // 2. منتجات القسم كمتجر رقمي مع صورة ووصف وزر علامة التعجب (!)
         function openCategoryStore(catId) {
             const cat = STORE_CATEGORIES.find(c => c.id === catId);
             if (!cat) return;
@@ -611,7 +611,6 @@
             `;
         }
 
-        // 3. تفاصيل المنتج عند النقر على علامة التعجب (!): صورة + وصف + تحت الصورة خياران
         function openProductDetails(productId) {
             const prod = findProductById(productId);
             if (!prod) return;
@@ -636,18 +635,24 @@
                         <button onclick="addToCart('${prod.id}'); this.innerText='${t('added_to_cart')}'" class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition cursor-pointer shadow-lg shadow-blue-600/25">
                             ${t('add_to_cart')}
                         </button>
-                        <button onclick="askTapputiAbout('${prodName.replace(/'/g, "\\'")}')" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition cursor-pointer shadow-lg shadow-emerald-600/25">
-                            ${t('ask_tapputi')}
+                        <button onclick="askCosmoAbout('${prod.id}')" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition cursor-pointer shadow-lg shadow-emerald-600/25">
+                            ${t('ask_cosmo')}
                         </button>
                     </div>
                 </div>
             `;
         }
 
-        function askTapputiAbout(productName) {
+        function askCosmoAbout(productId) {
+            const prod = findProductById(productId);
+            if (!prod) return;
+            const prodName = currentLang === 'ar' ? prod.name_ar : prod.name_en;
+            const desc = currentLang === 'ar' ? prod.full_desc_ar : prod.full_desc_en;
+
+            pendingProductContext = `${prodName} (${prod.price}) - ${desc}`;
             pendingChatPrompt = currentLang === 'ar'
-                ? `ما هي أبرز المعلومات العلمية واستخدامات منتج ${productName}؟`
-                : `What are the key scientific details and uses of ${productName}?`;
+                ? `ما هي أبرز المعلومات العلمية واستخدامات منتج ${prodName}؟`
+                : `What are the key scientific details and uses of ${prodName}?`;
             switchView('chat');
         }
 
@@ -728,14 +733,19 @@
                 const res = await fetch(`${API_BASE_URL}/api/chat`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ message: msg })
+                    body: JSON.stringify({
+                        message: msg,
+                        session_id: sessionId,
+                        lang: currentLang,
+                        product_context: pendingProductContext
+                    })
                 });
                 const data = await res.json();
                 document.getElementById(loadingId)?.remove();
                 log.innerHTML += `<div class="p-3 rounded-xl bg-slate-800/50 border border-slate-700/40 leading-relaxed">${data.reply || data.error || "..."}</div>`;
             } catch (err) {
                 document.getElementById(loadingId)?.remove();
-                log.innerHTML += `<div class="p-3 rounded-xl bg-slate-800/50 border border-slate-700/40 text-slate-400">${currentLang === 'ar' ? 'المساعد جاهز للربط مع خادم الذكاء الاصطناعي في بايثون.' : 'Assistant ready to connect to Python AI backend.'}</div>`;
+                log.innerHTML += `<div class="p-3 rounded-xl bg-slate-800/50 border border-slate-700/40 text-slate-400">${currentLang === 'ar' ? 'Cosmo جاهز للربط مع خادم الذكاء الاصطناعي في بايثون.' : 'Cosmo is ready to connect to the Python AI backend.'}</div>`;
             }
             log.scrollTop = log.scrollHeight;
         }
